@@ -19,7 +19,9 @@ RUN echo "error_reporting = E_ALL & ~E_DEPRECATED & ~E_NOTICE & ~E_WARNING" > /u
 WORKDIR /var/www/html
 COPY . /var/www/html/
 
-RUN chown -R www-data:www-data /var/www/html
+RUN ln -sfn /var/www/html/Assets /var/www/html/assets \
+    && ln -sfn /var/www/html/Assets/Admin /var/www/html/Assets/admin \
+    && chown -R www-data:www-data /var/www/html
 
 EXPOSE 10000
 
