@@ -8,7 +8,7 @@ function getBaseURL() {
         return metaUrl.getAttribute('content');
     }
     // Fallback para desarrollo local
-    return 'http://localhost/Pos_venta/';
+    return '/';
 }
 function buscarCodigo(e) {
     e.preventDefault();

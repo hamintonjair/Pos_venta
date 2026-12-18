@@ -5,7 +5,7 @@ function getBaseURL() {
         return metaUrl.getAttribute('content');
     }
     // Fallback para desarrollo local
-    return 'http://localhost/Pos_venta/';
+    return '/';
 }
 
 document.addEventListener("DOMContentLoaded", function() {

@@ -73,22 +73,28 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $active_group = 'default';
 $query_builder = TRUE;
 
+$useSsl = getenv('DB_SSL') === 'true' || getenv('DB_SSL') === '1';
+
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '',
-	'database' => 'sistemav1',
+	'hostname' => getenv('DB_HOST') ?: 'localhost',
+	'port' => getenv('DB_PORT') ? (int) getenv('DB_PORT') : 3306,
+	'username' => getenv('DB_USER') ?: 'root',
+	'password' => getenv('DB_PASS') !== false ? getenv('DB_PASS') : '',
+	'database' => getenv('DB_NAME') ?: 'sistemav1',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,
 	'db_debug' => (ENVIRONMENT !== 'production'),
 	'cache_on' => FALSE,
 	'cachedir' => '',
-	'char_set' => 'utf8',
-	'dbcollat' => 'utf8_general_ci',
+	'char_set' => 'utf8mb4',
+	'dbcollat' => 'utf8mb4_general_ci',
 	'swap_pre' => '',
-	'encrypt' => FALSE,
+	'encrypt' => $useSsl ? array(
+		'ssl_ca' => '/etc/ssl/certs/ca-certificates.crt',
+		'ssl_verify' => TRUE,
+	) : FALSE,
 	'compress' => FALSE,
 	'stricton' => FALSE,
 	'failover' => array(),
