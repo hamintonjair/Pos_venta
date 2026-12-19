@@ -130,25 +130,37 @@ function filtrarProductos() {
         }
     }
 }
-//buscar cliente 
-function buscarCliente(e) {
-    e.preventDefault();
-    if (e.which == 13) {
-        let base_url = getBaseURL();
+let buscarClienteTimer = null;
 
-        const cedula = document.getElementById("cedula").value;
-        const url = base_url + "Ventas/buscarCliente/" + cedula;
-        const http = new XMLHttpRequest();
-        http.open("GET", url, true);
-        http.send();
-        http.onreadystatechange = function() {
-            if (this.readyState == 4 && this.status == 200) {
-                const resp = JSON.parse(this.responseText);
+function ejecutarBuscarCliente(mostrarAlerta) {
+    let base_url = getBaseURL();
+    const cedula = document.getElementById("cedula").value.trim();
+    if (!cedula) {
+        $("#cliente").val("");
+        $("#ID").val("");
+        return;
+    }
+    const url = base_url + "Ventas/buscarCliente/" + encodeURIComponent(cedula);
+    const http = new XMLHttpRequest();
+    http.open("GET", url, true);
+    http.send();
+    http.onreadystatechange = function() {
+        if (this.readyState == 4 && this.status == 200) {
+            let resp;
+            try {
+                resp = JSON.parse(this.responseText);
+            } catch (err) {
+                window.location.href = base_url;
+                return;
+            }
 
-                if (resp && resp.length > 0) {
-                    $("#cliente").val(resp[0].nombre);
-                    $("#ID").val(resp[0].id);
-                } else {
+            if (resp && resp.length > 0) {
+                $("#cliente").val(resp[0].nombre);
+                $("#ID").val(resp[0].id);
+            } else {
+                $("#cliente").val("");
+                $("#ID").val("");
+                if (mostrarAlerta) {
                     Swal.fire({
                         position: 'top-end',
                         icon: 'error',
@@ -156,17 +168,26 @@ function buscarCliente(e) {
                         showConfirmButton: false,
                         timer: 2200
                     })
-                    $("#cedula").val("");
-                    $("#cliente").val("");
-                    $("#ID").val("");
-                    $("#codigo2").focus();
                 }
-
-
             }
         }
     }
+}
 
+//buscar cliente automáticamente sin necesidad de Enter
+function buscarCliente(e) {
+    if (e && e.which == 13) e.preventDefault();
+    if (buscarClienteTimer) {
+        clearTimeout(buscarClienteTimer);
+        buscarClienteTimer = null;
+    }
+    if (e && e.which == 13) {
+        ejecutarBuscarCliente(true);
+        return;
+    }
+    buscarClienteTimer = setTimeout(function() {
+        ejecutarBuscarCliente(false);
+    }, 550);
 }
 
 // Función para buscar cliente con botón
@@ -362,14 +383,7 @@ function cargarDetalle() {
                     <td>${row.descripcion}</td>
                     <td>${row.cantidad}</td>
                     <td>
-                        <div class="input-group">
-                            <input class="form-control" placeholder="Descuento" type="text" id="descuento_${row.id}">
-                            <div class="input-group-append">
-                                <button class="btn btn-info" type="button" onclick="aplicarDescuento(${row.id})" title="Aplicar Descuento">
-                                    <i class="fas fa-check"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <input class="form-control" placeholder="Descuento" type="number" min="0" id="descuento_${row.id}" oninput="calcularDescuento(event, ${row.id})" onkeyup="calcularDescuento(event, ${row.id})">
                     </td>
                     <td>${row.descuento}</td>
                     <td>${precio}</td>
@@ -439,57 +453,67 @@ function aplicarDescuento(id) {
     }
 }
 
-//calcular decuento (mantener para compatibilidad con Enter)
-function calcularDescuento(e, id) {
-    e.preventDefault();
+let descuentoTimers = {};
 
-    const descuento = e.target.value;
-
-    console.log(descuento);
-    if (e.target.value == '') {
-
-        Swal.fire({
-            position: 'top-end',
-            icon: 'error',
-            title: 'Ingrese el descuento ',
-            showConfirmButton: false,
-            timer: 2200
-        })
-    } else {
-
-        if (e.which == 13) {
-            let base_url = getBaseURL();
-
-            const url = base_url + "Ventas/calcularDescuento/" + id + "/" + descuento;
-            const http = new XMLHttpRequest();
-            http.open("GET", url, true);
-            http.send();
-            http.onreadystatechange = function() {
-                if (this.readyState == 4 && this.status == 200) {
-                    const resp = JSON.parse(this.responseText);
-                    if (resp.modificado == true) {
-                        Swal.fire({
-                            position: 'top-end',
-                            icon: 'success',
-                            title: resp.post,
-                            showConfirmButton: false,
-                            timer: 2200
-                        })
-                        cargarDetalle();
-                    } else {
-                        Swal.fire({
-                            position: 'top-end',
-                            icon: 'error',
-                            title: resp.post,
-                            showConfirmButton: false,
-                            timer: 2200
-                        })
-
-                    }
-                }
+function aplicarDescuentoAuto(id, descuento) {
+    let base_url = getBaseURL();
+    const url = base_url + "Ventas/calcularDescuento/" + id + "/" + encodeURIComponent(descuento);
+    const http = new XMLHttpRequest();
+    http.open("GET", url, true);
+    http.send();
+    http.onreadystatechange = function() {
+        if (this.readyState == 4 && this.status == 200) {
+            let resp;
+            try {
+                resp = JSON.parse(this.responseText);
+            } catch (err) {
+                window.location.href = base_url;
+                return;
+            }
+            if (resp.modificado == true) {
+                Swal.fire({
+                    position: 'top-end',
+                    icon: 'success',
+                    title: resp.post,
+                    showConfirmButton: false,
+                    timer: 1800
+                })
+                cargarDetalle();
+            } else {
+                Swal.fire({
+                    position: 'top-end',
+                    icon: 'error',
+                    title: resp.post,
+                    showConfirmButton: false,
+                    timer: 2200
+                })
             }
         }
     }
+}
+
+//calcular descuento automáticamente sin necesidad de Enter
+function calcularDescuento(e, id) {
+    if (e && e.which == 13) e.preventDefault();
+
+    const descuento = (e.target.value || '').trim();
+    if (descuentoTimers[id]) {
+        clearTimeout(descuentoTimers[id]);
+        delete descuentoTimers[id];
+    }
+
+    if (descuento === '' || isNaN(parseFloat(descuento)) || parseFloat(descuento) < 0) {
+        return;
+    }
+
+    if (e && e.which == 13) {
+        aplicarDescuentoAuto(id, descuento);
+        return;
+    }
+
+    descuentoTimers[id] = setTimeout(function() {
+        aplicarDescuentoAuto(id, descuento);
+    }, 750);
 }
 //eliminar detalle
 function deleteDetalle(id) {

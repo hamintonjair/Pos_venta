@@ -141,7 +141,7 @@
                     <label for="cedula"><i class="fas fa-users"></i>Buscar Cliente </label>
                     <div class="input-group">
                         <input type="text" name="cedula" id="cedula" class="form-control valid validNumber"
-                            aria-describedby="helpId" placeholder="Cédula" onkeyup="buscarCliente(event)">
+                            aria-describedby="helpId" placeholder="Cédula" oninput="buscarCliente(event)" onkeyup="buscarCliente(event)">
                         <div class="input-group-append">
                             <button class="btn btn-info" type="button" onclick="buscarClienteBtn()" title="Buscar Cliente">
                                 <i class="fas fa-search"></i>
