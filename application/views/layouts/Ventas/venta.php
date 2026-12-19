@@ -70,16 +70,9 @@
                     <div class="col-md-2">
                         <div class="form-group">
                             <label for="cantidad">Cantidad</label>
-                            <div class="input-group">
-                                <input type="number" min="1" name="cantidad" id="cantidad" class="form-control "
-                                    placeholder="Cantidad" oninput="calcularPrecioVenta(event)" onkeyup="calcularPrecioVenta(event)" aria-describedby="helpId"
-                                    disabled>
-                                <div class="input-group-append">
-                                    <button type="button" class="btn btn-success" onclick="agregarProducto()" id="btnAgregar" disabled>
-                                        <i class="fas fa-plus"></i> Agregar
-                                    </button>
-                                </div>
-                            </div>
+                            <input type="number" min="1" name="cantidad" id="cantidad" class="form-control "
+                                placeholder="Cantidad" oninput="calcularPrecioVenta(event)" onkeyup="calcularPrecioVenta(event)" aria-describedby="helpId"
+                                disabled>
                         </div>
                     </div>
                     <div class="col-md-2">

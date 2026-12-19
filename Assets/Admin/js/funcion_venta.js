@@ -216,6 +216,7 @@ function buscarClienteBtn() {
 
 let totalPago;
 let autoAddVentaTimer = null;
+let enviandoProductoVenta = false;
 //calcular cantidad y agregar automaticamente sin necesidad de Enter
 function calcularPrecioVenta(e) {
     if (e) e.preventDefault();
@@ -245,12 +246,15 @@ function calcularPrecioVenta(e) {
     }
 }
 
-// Función para agregar producto con botón
+// Función para agregar producto automáticamente al ingresar cantidad
 function agregarProducto() {
+    if (enviandoProductoVenta) return;
     let base_url = getBaseURL();
-    let cant = $('#cantidad').val();
+    let cant = parseFloat($('#cantidad').val());
+    let idProd = $('#id').val();
     
-    if (cant > 0) {
+    if (idProd && !isNaN(cant) && cant > 0) {
+        enviandoProductoVenta = true;
         $("#precio").removeAttr('disabled');
         const url = base_url + "Ventas/ingresar";
         const frm = document.getElementById("frmVenta");
@@ -258,61 +262,63 @@ function agregarProducto() {
         http.open("POST", url, true);
         http.send(new FormData(frm));
         http.onreadystatechange = function() {
-            if (this.readyState == 4 && this.status == 200) {
-                const resp = JSON.parse(this.responseText);
+            if (this.readyState == 4) {
+                enviandoProductoVenta = false;
+                if (this.status == 200) {
+                    let resp;
+                    try {
+                        resp = JSON.parse(this.responseText);
+                    } catch (err) {
+                        window.location.href = base_url;
+                        return;
+                    }
 
-                if (resp.modificado == true) {
-                    Swal.fire({
-                        position: 'top-end',
-                        icon: 'success',
-                        title: resp.post,
-                        showConfirmButton: false,
-                        timer: 2200
-                    })
-                    frm.reset();
-                    cargarDetalle();
-                    $("#precio").prop('disabled', true);
-                    $("#cantidad").removeAttr('disabled');
-                    $("#btnAgregar").prop('disabled', true);
-                    $("#codigo2").focus();
+                    if (resp.modificado == true) {
+                        Swal.fire({
+                            position: 'top-end',
+                            icon: 'success',
+                            title: resp.post,
+                            showConfirmButton: false,
+                            timer: 1800
+                        })
+                        frm.reset();
+                        $("#id").val("");
+                        cargarDetalle();
+                        $("#precio").prop('disabled', true);
+                        $("#cantidad").prop('disabled', true);
+                        $("#codigo2").focus();
 
 
-                } else if (resp.actualizado == true) {
+                    } else if (resp.actualizado == true) {
 
-                    Swal.fire({
-                        position: 'top-end',
-                        icon: 'success',
-                        title: resp.post,
-                        showConfirmButton: false,
-                        timer: 2200
-                    })
-                    frm.reset();
-                    cargarDetalle();
-                    $("#precio").prop('disabled', true);
-                    $("#cantidad").removeAttr('disabled');
-                    $("#btnAgregar").prop('disabled', true);
-                    $("#codigo2").focus();
+                        Swal.fire({
+                            position: 'top-end',
+                            icon: 'success',
+                            title: resp.post,
+                            showConfirmButton: false,
+                            timer: 1800
+                        })
+                        frm.reset();
+                        $("#id").val("");
+                        cargarDetalle();
+                        $("#precio").prop('disabled', true);
+                        $("#cantidad").prop('disabled', true);
+                        $("#codigo2").focus();
 
-                } else {
-                    Swal.fire({
-                        position: 'top-end',
-                        icon: 'error',
-                        title: resp.post,
-                        showConfirmButton: false,
-                        timer: 2200
-                    })
-                    $("#cantidad").val("");
+                    } else {
+                        Swal.fire({
+                            position: 'top-end',
+                            icon: 'error',
+                            title: resp.post,
+                            showConfirmButton: false,
+                            timer: 2200
+                        })
+                        $("#precio").prop('disabled', true);
+                        $("#cantidad").val("");
+                    }
                 }
             }
         }
-    } else {
-        Swal.fire({
-            position: 'top-end',
-            icon: 'warning',
-            title: 'Ingrese una cantidad válida',
-            showConfirmButton: false,
-            timer: 2200
-        })
     }
 }
 // Función para verificar si hay productos en el carrito al cargar la página
