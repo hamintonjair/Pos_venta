@@ -69,7 +69,7 @@
                     </div>
                     <div class="col-md-2">
                         <div class="form-group">
-                            <label for="cantidad">Cantidad</label>
+                            <label for="cantidad">Cantidad <span id="stock_disponible" class="badge badge-info ml-1 d-none"></span></label>
                             <input type="number" min="1" name="cantidad" id="cantidad" class="form-control "
                                 placeholder="Cantidad" oninput="calcularPrecioVenta(event)" onkeyup="calcularPrecioVenta(event)" aria-describedby="helpId"
                                 disabled>

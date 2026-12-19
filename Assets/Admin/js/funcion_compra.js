@@ -25,14 +25,18 @@ function buscarCodigo(e) {
             if (this.readyState == 4 && this.status == 200) {
                 const resp = JSON.parse(this.responseText);
 
-                if (resp) {
-
+                if (resp && resp.length > 0) {
+                    const stockAct = parseInt(resp[0].cantidad, 10) || 0;
                     $("#descripcion").val(resp[0].descripcion);
                     $("#precio").val(resp[0].precio_compra);
                     $("#id").val(resp[0].id);
                     $("#nit").val(resp[0].nit);
                     $("#id_proveedor").val(resp[0].id_proveedor);
                     $("#proveedor").val(resp[0].nombre);
+                    $("#stock_actual")
+                        .removeClass('d-none badge-info badge-warning badge-danger')
+                        .addClass(stockAct === 0 ? 'badge-danger' : (stockAct <= 5 ? 'badge-warning' : 'badge-info'))
+                        .text('Stock actual: ' + stockAct);
                     $("#cantidad").focus();
                 } else {
                     Swal.fire({
@@ -44,10 +48,11 @@ function buscarCodigo(e) {
                     })
                     $("#descripcion").val("Descripcion del producto");
                     $("#cantidad").val("0.00");
+                    $("#stock_actual").addClass('d-none').text('');
                     $("#precio").val("0.00");
                     $("#sub_total").val("0.00");
                     $("#nit").val("");
-                    $("#proveedor").val(resp.nombre);
+                    $("#proveedor").val("");
                     $("#precio").focus();
 
                 }
@@ -79,14 +84,18 @@ function buscarNombreC() {
             const resp = JSON.parse(this.responseText);
 
 
-            if (resp) {
-
+            if (resp && resp.length > 0) {
+                const stockAct = parseInt(resp[0].cantidad, 10) || 0;
                 $("#descripcion").val(resp[0].descripcion);
                 $("#precio").val(resp[0].precio_compra);
                 $("#id").val(resp[0].id);
                 $("#nit").val(resp[0].nit);
                 $("#id_proveedor").val(resp[0].id_proveedor);
                 $("#proveedor").val(resp[0].nombre);
+                $("#stock_actual")
+                    .removeClass('d-none badge-info badge-warning badge-danger')
+                    .addClass(stockAct === 0 ? 'badge-danger' : (stockAct <= 5 ? 'badge-warning' : 'badge-info'))
+                    .text('Stock actual: ' + stockAct);
                 $("#cantidad").focus();
             } else {
                 Swal.fire({
@@ -98,10 +107,11 @@ function buscarNombreC() {
                 })
                 $("#descripcion").val("Descripcion del producto");
                 $("#cantidad").val("0.00");
+                $("#stock_actual").addClass('d-none').text('');
                 $("#precio").val("0.00");
                 $("#sub_total").val("0.00");
                 $("#nit").val("");
-                $("#proveedor").val(resp.nombre);
+                $("#proveedor").val("");
                 $("#precio").focus();
             }
 
@@ -267,6 +277,7 @@ function calcularPrecioC(e) {
                             timer: 2200
                         })
                         frm.reset();
+                        $("#stock_actual").addClass('d-none').text('');
                         cargarDetalleC();
 
                     } else if (resp.actualizado == true) {
@@ -278,6 +289,7 @@ function calcularPrecioC(e) {
                             timer: 2200
                         })
                         frm.reset();
+                        $("#stock_actual").addClass('d-none').text('');
                         cargarDetalleC();
 
                     } else {
