@@ -69,13 +69,32 @@ class Dashboard extends CI_Controller {
 
         $id = $this->input->post('id');
         $cantidadCaracter = strlen( $mensaje);
+        $logoData = null;
+
+        if (!empty($_FILES['logo']['name']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
+            $allowed = array('image/jpeg', 'image/png', 'image/webp', 'image/gif');
+            $tmp = $_FILES['logo']['tmp_name'];
+            $mime = function_exists('mime_content_type') ? mime_content_type($tmp) : $_FILES['logo']['type'];
+            if (!in_array($mime, $allowed, true)) {
+                echo json_encode(array('ok' => false, 'post' => 'Formato de logo no válido. Usa PNG, JPG, WEBP o GIF.'), JSON_UNESCAPED_UNICODE);
+                die();
+            }
+            if ($_FILES['logo']['size'] > 2 * 1024 * 1024) {
+                echo json_encode(array('ok' => false, 'post' => 'El logo no debe superar 2 MB.'), JSON_UNESCAPED_UNICODE);
+                die();
+            }
+            $logoData = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($tmp));
+        }
     
         if ( $cantidadCaracter > 95 ) {            
               $msg = ( array( 'ok'=> false, 'post' => 'No debe superar la cantidad de caracteres permitidos (95).' ) );
         } else {
-            $data = $this->DashboardModel->actualizar( $nit, $regimen, $resolucion, $nombre, $telefono, $direccion, $ciudad, $mensaje,$impresora, $id );
+            $data = $this->DashboardModel->actualizar( $nit, $regimen, $resolucion, $nombre, $telefono, $direccion, $ciudad, $mensaje, $impresora, $id, $logoData );
             if ( $data > 0 ) {
-
+                if ($logoData !== null) {
+                    $_SESSION['logo_empresa'] = $logoData;
+                }
+                $_SESSION['impresora'] = $impresora;
                 $msg = ( array( 'ok'=> true, 'post' => 'Se actualizaron los datos.' ) );
 
             } else {

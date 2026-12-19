@@ -128,7 +128,8 @@ CREATE TABLE `configuracion` (
   `direccion` varchar(200) NOT NULL,
   `ciudad` varchar(50) NOT NULL,
   `mensaje` varchar(200) NOT NULL,
-  `tipo_Impresora` varchar(10) NOT NULL
+  `tipo_Impresora` varchar(10) NOT NULL,
+  `logo` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
 --

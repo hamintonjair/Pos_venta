@@ -1,6 +1,21 @@
+<?php
+    $sidebarLogo = base_url() . 'assets/Admin/images/logo.jpg';
+    if (!empty($_SESSION['logo_empresa'])) {
+        $sidebarLogo = $_SESSION['logo_empresa'];
+    } else {
+        $CI =& get_instance();
+        if (isset($CI->db)) {
+            $qLogo = $CI->db->select('logo')->from('configuracion')->limit(1)->get()->row();
+            if ($qLogo && !empty($qLogo->logo)) {
+                $sidebarLogo = $qLogo->logo;
+                $_SESSION['logo_empresa'] = $sidebarLogo;
+            }
+        }
+    }
+?>
  <div class="app-sidebar__overlay" data-toggle="sidebar"></div>
     <aside class="app-sidebar">
-      <div class="app-sidebar__user"><img class="app-sidebar__user-avatar" src="<?php echo base_url(); ?>assets/Admin/images/logo.jpg" alt="User Image">
+      <div class="app-sidebar__user"><img class="app-sidebar__user-avatar" src="<?php echo $sidebarLogo; ?>" alt="Logo Empresa" style="width:48px;height:48px;object-fit:cover;background:#fff;">
         <div>       
           <?php if(!empty($_SESSION['nombre']) || !empty($_SESSION['rol'])){ ?>
           <p class="app-sidebar__user-name"><?= $_SESSION['nombre']?></p>

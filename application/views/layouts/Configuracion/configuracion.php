@@ -17,7 +17,7 @@
         </div>
         <img class="card-img-top" src="holder.js/100x180/" alt="">
         <div class="card-body">
-            <form id="frmEmpresa" method="post">
+            <form id="frmEmpresa" method="post" enctype="multipart/form-data">
                 <div class="row">
                     <div class="col-md-3">
                         <div class="form-group">
@@ -88,9 +88,9 @@
                     <div class="col-md-3">
                         <div class='form-group'>
                             <label for='impresora'>Tipo de factura (<font color="red">*</font>)</label>
-                            <select class='custom-select' name='impresora' id='impresora'><?php echo $permisos[0]->mensaje ?>
-                                <option value='Carta'>Carta</option>
-                                <option value='80mm'>80mm</option>
+                            <select class='custom-select' name='impresora' id='impresora'>
+                                <option value='Carta' <?php echo ($permisos[0]->tipo_Impresora === 'Carta') ? 'selected' : ''; ?>>Carta</option>
+                                <option value='80mm' <?php echo ($permisos[0]->tipo_Impresora === '80mm') ? 'selected' : ''; ?>>80mm</option>
                             </select>
                         </div>
                     </div>
@@ -98,6 +98,18 @@
                         <div class="form-group">
                             <label for="mensaje">Impresora actual</label>
                             (<font color="red"><?php echo $permisos[0]->tipo_Impresora ?></font>)
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="logo">Logo de la empresa (barra lateral)</label>
+                            <div class="d-flex align-items-center">
+                                <img id="previewLogo" src="<?php echo !empty($permisos[0]->logo) ? $permisos[0]->logo : base_url() . 'assets/Admin/images/logo.jpg'; ?>" alt="Logo actual" style="width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid #009688;margin-right:12px;background:#fff;">
+                                <div class="flex-grow-1">
+                                    <input type="file" name="logo" id="logo" class="form-control-file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="if(this.files && this.files[0]){ var r=new FileReader(); r.onload=function(e){ document.getElementById('previewLogo').src=e.target.result; }; r.readAsDataURL(this.files[0]); }">
+                                    <small class="form-text text-muted">PNG, JPG o WEBP (máx. 2 MB). Se mostrará en el menú lateral.</small>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

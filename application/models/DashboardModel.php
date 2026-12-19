@@ -26,18 +26,9 @@ class DashboardModel extends CI_Model {
     }
     //actualizar
 
-    public function actualizar( $nit, $regimen,  $resolucion,  $nombre, $telefono, $direccion, $ciudad, $mensaje, $impresora, $id ) {
+    public function actualizar( $nit, $regimen,  $resolucion,  $nombre, $telefono, $direccion, $ciudad, $mensaje, $impresora, $id, $logo = null ) {
 
         $this->db->where('id', $id);
-        $this->db->SET('nit', "");
-        $this->db->SET('regimen', "");
-        $this->db->SET('resolucion', "");
-        $this->db->SET('nombre', "");
-        $this->db->SET('telefono', "");
-        $this->db->SET('direccion', "");
-        $this->db->SET('ciudad', "");
-        $this->db->SET('mensaje', "");
-        $this->db->SET('tipo_Impresora', "");
 
         $data = array(
             'nit' => $nit,
@@ -50,11 +41,13 @@ class DashboardModel extends CI_Model {
             'mensaje' => $mensaje,
             'tipo_Impresora' => $impresora,
         );
-       
-        $this->db->update('configuracion', $data);
-        $result = $this->db->affected_rows();
 
-        return $result;
+        if ($logo !== null && $logo !== '') {
+            $data['logo'] = $logo;
+        }
+       
+        $ok = $this->db->update('configuracion', $data);
+        return $ok ? 1 : 0;
     }
     //mostrar datos en la grafica
 
