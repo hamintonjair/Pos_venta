@@ -5,11 +5,12 @@ class Dashboard extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        session_start();
-      
-        if ( empty( $_SESSION[ 'activo' ] ) ) {
-            echo '<script>window.location.href="'.base_url().'"</script>';	
-
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (empty($_SESSION['activo'])) {
+            header('Location: ' . base_url());
+            exit;
         }
         $this->load->model('DashboardModel');
     }

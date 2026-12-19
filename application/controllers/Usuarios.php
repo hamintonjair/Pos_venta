@@ -5,13 +5,14 @@ class Usuarios extends CI_Controller{
     public function __construct()
     {
 
-         session_start();
-   
-         if ( empty( $_SESSION[ 'activo' ] ) ) {
-             echo '<script>window.location.href="'.base_url().'"</script>';	
- 
-         }
-        parent::__construct();
+         parent::__construct();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (empty($_SESSION['activo'])) {
+            header('Location: ' . base_url());
+            exit;
+        }
         $this->load->model('UsuariosModel');
         $this->load->model('DashboardModel');
 
