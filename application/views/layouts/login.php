@@ -26,19 +26,21 @@
                                         <form id="frmLogin" name="frmLogin">
                                             <div class="form-group">
                                                 <label class="small mb-1" for="usuario"><i class="fas fa-user"></i>Usuario<font color="red"> *</font></label>
-                                                <input class="form-control py-2" id="usuario" name="usuario" type="text" placeholder="Ingresar usuario" />
+                                                <input class="form-control py-2" id="usuario" name="usuario" type="text" placeholder="Ingresar usuario" value="admin" />
                                              
                                             </div>
                                             <div class="form-group">
                                             <label class="small mb-1" for="clave"><i class="fas fa-key"></i>Contraseña<font color="red"> *</font></label>
-                                                <input class="form-control py-2" id="clave" name="clave" type="password" placeholder="Ingrese contraseña" />
+                                                <input class="form-control py-2" id="clave" name="clave" type="password" placeholder="Ingrese contraseña" value="admin" />
                                             </div>
-                                            <br>
+                                            <div class="alert alert-info py-2 px-3 small mb-2 mt-3 text-center" role="alert">
+                                                <strong>Demo Administrador:</strong> Usuario <code>admin</code> &middot; Contraseña <code>admin</code>
+                                            </div>
                                             <div class="alert alert-danger text-center d-none" id="alerta" role="alert">
                                                
                                             </div>                                            
-                                            <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
-                                               <button class="btn btn-primary" type="submit" >Login</button>
+                                            <div class="d-flex align-items-center justify-content-between mt-3 mb-0">
+                                               <button class="btn btn-primary btn-block" type="submit" >Iniciar Sesión</button>
                                             </div>
                                         </form>
                                     </div>
