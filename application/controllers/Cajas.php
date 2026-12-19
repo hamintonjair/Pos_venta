@@ -35,9 +35,12 @@ class Cajas extends CI_Controller {
     }
     //Varqueo caja
     public function arqueo() {
+       $id_user = $_SESSION['id_usuario'];
+       $caja_abierta = $this->db->get_where('cierre_caja', array('id_usuario' => $id_user, 'estado' => 1))->row();
 
        $data = array(
-             'cajas' =>  $this->CajasModel->getCajas('caja')
+             'cajas' =>  $this->CajasModel->getCajas('caja'),
+             'caja_abierta' => !empty($caja_abierta)
         );  
        $this->load->view('layouts/Templates/header_admin');
        $this->load->view('layouts/Templates/nav_admin');

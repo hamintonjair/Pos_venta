@@ -2,13 +2,12 @@
     <div class='app-title'>
         <div>
             <h1><i class='fas fa-box'></i>Arqueo de Caja <small>Sistema de ventas</small>
-            <button class="btn btn-primary" type="button" onclick="volverCaja();"
-                    class="fa-solid fa-circle-plus">Volver</button>
-                <button class="btn btn-info" type="button" onclick="arqueoCaja();" data-toggle="modal_arqueo"
-                    class="fa-solid fa-circle-plus">Iniciar caja</button>
-                <button class="btn btn-danger" type="button" onclick="cerrarArqueo();"
-                    class="fa-solid fa-circle-plus"><i class="fa fa-window-close" aria-hidden="true"></i>Cerrar
-                    caja</button>
+            <button class="btn btn-primary" type="button" onclick="volverCaja();">Volver</button>
+            <?php if (empty($caja_abierta)) { ?>
+                <button class="btn btn-info" type="button" onclick="arqueoCaja();" data-toggle="modal_arqueo">Iniciar caja</button>
+            <?php } else { ?>
+                <button class="btn btn-danger" type="button" onclick="cerrarArqueo();"><i class="fa fa-window-close" aria-hidden="true"></i> Cerrar caja</button>
+            <?php } ?>
 
             </h1>
         </div>
