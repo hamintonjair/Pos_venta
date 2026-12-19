@@ -37,7 +37,7 @@ function buscarCodigo(e) {
                         .removeClass('d-none badge-info badge-warning badge-danger')
                         .addClass(stockAct === 0 ? 'badge-danger' : (stockAct <= 5 ? 'badge-warning' : 'badge-info'))
                         .text('Stock actual: ' + stockAct);
-                    $("#cantidad").focus();
+                    $("#cantidad").removeAttr('disabled').val("").focus();
                 } else {
                     Swal.fire({
                         position: 'top-end',
@@ -96,7 +96,7 @@ function buscarNombreC() {
                     .removeClass('d-none badge-info badge-warning badge-danger')
                     .addClass(stockAct === 0 ? 'badge-danger' : (stockAct <= 5 ? 'badge-warning' : 'badge-info'))
                     .text('Stock actual: ' + stockAct);
-                $("#cantidad").focus();
+                $("#cantidad").removeAttr('disabled').val("").focus();
             } else {
                 Swal.fire({
                     position: 'top-end',
@@ -248,64 +248,84 @@ function capturarValorSelect() {
 
 
 }
-//calcular cantidad
-function calcularPrecioC(e) {
-    e.preventDefault();
-    const cant = document.getElementById("cantidad").value;
-    const precio = document.getElementById("precio").value;
-    document.getElementById("sub_total").value = precio * cant;
-    if (e.which == 13) {
-        if (cant > 0) {
-            let base_url = getBaseURL();
+let autoAddCompraTimer = null;
+let enviandoProductoCompra = false;
 
-            const url = base_url + "Compras/ingresar";
-            const frm = document.getElementById("frmCompra");
-            const http = new XMLHttpRequest();
-            http.open("POST", url, true);
-            http.send(new FormData(frm));
-            http.onreadystatechange = function() {
-                if (this.readyState == 4 && this.status == 200) {
-                    const resp = JSON.parse(this.responseText);
+function agregarProductoCompra() {
+    if (enviandoProductoCompra) return;
+    const idProd = $('#id').val();
+    const cant = parseFloat($('#cantidad').val());
+    if (!idProd || isNaN(cant) || cant <= 0) return;
 
-                    if (resp.modificado == true) {
+    enviandoProductoCompra = true;
+    let base_url = getBaseURL();
+    const url = base_url + "Compras/ingresar";
+    const frm = document.getElementById("frmCompra");
+    const http = new XMLHttpRequest();
+    http.open("POST", url, true);
+    http.send(new FormData(frm));
+    http.onreadystatechange = function() {
+        if (this.readyState == 4) {
+            enviandoProductoCompra = false;
+            if (this.status == 200) {
+                let resp;
+                try {
+                    resp = JSON.parse(this.responseText);
+                } catch (err) {
+                    window.location.href = base_url;
+                    return;
+                }
 
-                        Swal.fire({
-                            position: 'top-end',
-                            icon: 'success',
-                            title: resp.post,
-                            showConfirmButton: false,
-                            timer: 2200
-                        })
-                        frm.reset();
-                        $("#stock_actual").addClass('d-none').text('');
-                        cargarDetalleC();
-
-                    } else if (resp.actualizado == true) {
-                        Swal.fire({
-                            position: 'top-end',
-                            icon: 'success',
-                            title: resp.post,
-                            showConfirmButton: false,
-                            timer: 2200
-                        })
-                        frm.reset();
-                        $("#stock_actual").addClass('d-none').text('');
-                        cargarDetalleC();
-
-                    } else {
-                        Swal.fire({
-                            position: 'top-end',
-                            icon: 'error',
-                            title: resp.post,
-                            showConfirmButton: false,
-                            timer: 2200
-                        })
-                    }
-                    document.getElementById("codigo2").focus()
-
+                if (resp.modificado == true || resp.actualizado == true) {
+                    Swal.fire({
+                        position: 'top-end',
+                        icon: 'success',
+                        title: resp.post,
+                        showConfirmButton: false,
+                        timer: 1800
+                    })
+                    frm.reset();
+                    $("#id").val("");
+                    $("#cantidad").prop('disabled', true);
+                    $("#stock_actual").addClass('d-none').text('');
+                    cargarDetalleC();
+                    document.getElementById("codigo2").focus();
+                } else {
+                    Swal.fire({
+                        position: 'top-end',
+                        icon: 'error',
+                        title: resp.post,
+                        showConfirmButton: false,
+                        timer: 2200
+                    })
+                    $("#cantidad").val("");
                 }
             }
         }
+    };
+}
+
+//calcular cantidad y agregar automáticamente sin necesidad de Enter
+function calcularPrecioC(e) {
+    if (e && e.which == 13) e.preventDefault();
+    const cant = parseFloat(document.getElementById("cantidad").value) || 0;
+    const precio = parseFloat(document.getElementById("precio").value) || 0;
+    document.getElementById("sub_total").value = precio * cant;
+
+    if (autoAddCompraTimer) {
+        clearTimeout(autoAddCompraTimer);
+        autoAddCompraTimer = null;
+    }
+
+    if (e && e.which == 13) {
+        if (cant > 0) agregarProductoCompra();
+        return;
+    }
+
+    if (cant > 0 && $('#id').val()) {
+        autoAddCompraTimer = setTimeout(function() {
+            agregarProductoCompra();
+        }, 650);
     }
 }
 

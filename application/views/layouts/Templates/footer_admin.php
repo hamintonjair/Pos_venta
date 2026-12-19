@@ -80,9 +80,9 @@
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_medida.js"></script>
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_proveedor.js"></script>
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_producto.js"></script>
-<script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_compra.js"></script>
+<script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_compra.js?v=20261219"></script>
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_empresa.js"></script>
-<script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_venta.js"></script>
+<script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/funcion_venta.js?v=20261219"></script>
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/function_reportesInventarios.js"></script>
 
 <script src="https://code.highcharts.com/highcharts.js"></script>
