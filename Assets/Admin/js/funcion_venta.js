@@ -646,14 +646,21 @@ function generarVenta() {
 
                 const url = base_url + "Ventas/registrarVenta/";
                 const frm = document.getElementById("frmVentas");
-                frm.a = document.getElementById("frmCerrar");
+                const formData = new FormData(frm);
+                formData.append('efectivos', efectivos || document.getElementById("efectivos").value || 0);
                 const http = new XMLHttpRequest();
                 http.open("POST", url, true);
-                http.send(new FormData(frm));
+                http.send(formData);
                 http.onreadystatechange = function() {
                     $('#cerrarVenta').modal('hide');
                     if (this.readyState == 4 && this.status == 200) {
-                        const resp = JSON.parse(this.responseText);
+                        let resp;
+                        try {
+                            resp = JSON.parse(this.responseText);
+                        } catch (err) {
+                            window.location.href = base_url;
+                            return;
+                        }
                         if (resp.modificado == true) {
                             swalWithBootstrapButtons.fire(
                                 'Venta generada!',

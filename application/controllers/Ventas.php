@@ -198,14 +198,13 @@ class Ventas extends CI_Controller {
             $total = $this->VentasModel->calcularVenta( $id_usuario );
 
          
-            if ( empty( $cliente ) ) {
+            $total_venta = !empty($total) && isset($total[0]->total) ? (float) $total[0]->total : 0;
+            $pago = isset($_SESSION['pago']) && $_SESSION['pago'] !== '' ? (float) $_SESSION['pago'] : (float) $this->input->post('efectivos');
+            $cambio = isset($_SESSION['cambio']) && $_SESSION['cambio'] !== '' ? (float) $_SESSION['cambio'] : max(0, $pago - $total_venta);
+            if (empty($cliente)) {
                 $cliente = 1;
-           
-                $data = $this->VentasModel->registrarVenta( $id_usuario, $total[0]->total, $cliente, $_SESSION['pago'],  $_SESSION['cambio'] );
-            } else {
-                $data = $this->VentasModel->registrarVenta($id_usuario, $total[0]->total, $cliente, $_SESSION['pago'],  $_SESSION['cambio'] );
-
             }
+            $data = $this->VentasModel->registrarVenta($id_usuario, $total_venta, $cliente, $pago, $cambio);
     
             if ( $data == 'modificado' ) {
                 $detalle = $this->VentasModel->getDetalle( $id_usuario );
