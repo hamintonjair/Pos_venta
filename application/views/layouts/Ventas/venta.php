@@ -71,8 +71,8 @@
                         <div class="form-group">
                             <label for="cantidad">Cantidad</label>
                             <div class="input-group">
-                                <input type="number" name="cantidad" id="cantidad" class="form-control "
-                                    placeholder="Cantidad" onkeyup="calcularPrecioVenta(event)" aria-describedby="helpId"
+                                <input type="number" min="1" name="cantidad" id="cantidad" class="form-control "
+                                    placeholder="Cantidad" oninput="calcularPrecioVenta(event)" onkeyup="calcularPrecioVenta(event)" aria-describedby="helpId"
                                     disabled>
                                 <div class="input-group-append">
                                     <button type="button" class="btn btn-success" onclick="agregarProducto()" id="btnAgregar" disabled>

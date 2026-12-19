@@ -50,7 +50,6 @@
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/plugins/jsBarcode.all.min.js"></script>
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/tinymce/tinymce.min.js"></script>
 <!-- <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/plugins/chart.js"></script> -->
-<script type="text/javascript" src="<?php echo base_url(); ?>assets/js/chart.min.js"></script>
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/plugins/jquery.dataTables.min.js"></script>
 <script type="text/javascript" src="<?php echo base_url(); ?>assets/Admin/js/plugins/dataTables.bootstrap.min.js">
 </script>

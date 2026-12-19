@@ -215,22 +215,33 @@ function buscarClienteBtn() {
 }
 
 let totalPago;
-//calcular cantidad
+let autoAddVentaTimer = null;
+//calcular cantidad y agregar automaticamente sin necesidad de Enter
 function calcularPrecioVenta(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
 
-
-    let base_url = getBaseURL();
-
-    var cant = $('#cantidad').val();
-    var precio = $('#precio').val();
-    var iva = $('#iva').val();
+    var cant = parseFloat($('#cantidad').val()) || 0;
+    var precio = parseFloat($('#precio').val()) || 0;
+    var iva = parseFloat($('#iva').val()) || 0;
 
     const subTotal = precio * cant;
     const subIva = (subTotal * iva) / 100;
     document.getElementById("sub_total").value = subIva + subTotal;
-    if (e.which == 13) {
-        agregarProducto();
+
+    if (autoAddVentaTimer) {
+        clearTimeout(autoAddVentaTimer);
+        autoAddVentaTimer = null;
+    }
+
+    if (e && e.which == 13) {
+        if (cant > 0) agregarProducto();
+        return;
+    }
+
+    if (cant > 0 && $('#id').val()) {
+        autoAddVentaTimer = setTimeout(function() {
+            agregarProducto();
+        }, 650);
     }
 }
 
